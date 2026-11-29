@@ -1,13 +1,38 @@
-# active-directory-gpo-lab
-Windows Server 2022 &amp; Windows 10 Active Directory + GPO automation lab built in VMware Workstation.
-# 1. Upgrade Windows 10 Home to Pro to enable Active Directory domain join
-changepk.exe /ProductKey VK7JG-NPHTM-C97JM-9MPGT-3V66T
+# Active Directory & Group Policy (GPO) Home Lab
 
-# 2. Configure Static IP & DNS pointing to the Domain Controller (10.0.0.1)
-$idx = (Get-NetAdapter).InterfaceIndex
-New-NetIPAddress -InterfaceIndex $idx -IPAddress 10.0.0.2 -PrefixLength 24
-Set-DnsClientServerAddress -InterfaceIndex $idx -ServerAddresses ("10.0.0.1")
+A hands-on Windows Server 2022 and Windows 10 Enterprise/Pro lab built in **VMware Workstation** to practice Active Directory administration, PowerShell automation, network troubleshooting, and Group Policy deployment.
 
-# 3. Verify connectivity and join the corp.local domain
-Test-Connection -ComputerName 10.0.0.1 -Count 4
-Add-Computer -DomainName "corp.local" -Restart
+---
+
+## Lab Architecture & Network Topology
+* **Hypervisor:** VMware Workstation (Isolated LAN Segment: `Lab`)
+* **Domain Controller:** Windows Server 2022 (`corp.local` | Static IP: `10.0.0.1/24`)
+* **Client Workstation:** Windows 10 Pro (`Static IP: 10.0.0.2/24` | `DNS: 10.0.0.1`)
+
+---
+
+## Step-by-Step Implementation Log
+
+### 1. Virtualization & Driver Configuration
+* Provisioned Windows Server 2022 and Windows 10 VMs in VMware Workstation.
+* Installed **VMware Tools** (`D:\setup64.exe`) on both guest machines to enable virtual network adapter drivers.
+
+### 2. Edition Upgrade via PowerShell (Home → Pro)
+* Identified that Windows 10 Home lacks native Active Directory and domain GPO support.
+* Converted the client edition to **Windows 10 Pro** via PowerShell:
+  ```powershell
+  changepk.exe /ProductKey VK7JG-NPHTM-C97JM-9MPGT-3V66T
+  ```
+
+### 3. Isolated Virtual Networking & Troubleshooting
+* **Issue Encountered:** Host VMware NAT/DHCP services caused intermittent virtual media disconnects (`Error 651` / `media disconnected`).
+* **Resolution:** Migrated both VMs onto an isolated **VMware LAN Segment** (`Lab`) and configured static IPv4 addressing and DNS via PowerShell (`New-NetIPAddress` & `Set-DnsClientServerAddress`).
+* Verified Layer 3 connectivity with 0% packet loss (`ping 10.0.0.1`).
+
+### 4. Active Directory Domain Join
+* Verified domain health on Windows Server 2022 (`Get-ADDomain` → `corp.local`).
+* Automated the client domain join from PowerShell using `Add-Computer -DomainName "corp.local" -Restart`.
+
+### 5. Group Policy Management via PowerShell
+* Created, linked, and configured registry-based GPOs using `New-GPO`, `New-GPLink`, and `Set-GPRegistryValue`.
+* Forced policy propagation and verified client application using `gpupdate /force` and `gpresult /r`.
