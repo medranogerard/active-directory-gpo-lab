@@ -1,0 +1,15 @@
+# 1. Configure Static IP on Windows Server 2022 Domain Controller
+New-NetIPAddress -InterfaceAlias "Ethernet0" -IPAddress 10.0.0.1 -PrefixLength 24
+
+# 2. Verify Active Directory Domain Services
+Get-ADDomain
+
+# 3. Create and link a test Group Policy Object (Disable Control Panel)
+New-GPO -Name "Block_Control_Panel" -Comment "Restricts Control Panel access for standard users"
+New-GPLink -Name "Block_Control_Panel" -Target "DC=corp,DC=local"
+Set-GPRegistryValue -Name "Block_Control_Panel" `
+    -Key "HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" `
+    -ValueName "NoControlPanel" -Type DWord -Value 1
+
+# 4. List all active GPOs
+Get-GPO -All
