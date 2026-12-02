@@ -42,4 +42,4 @@ A hands-on Windows Server 2022 and Windows 10 Enterprise/Pro lab built in **VMwa
 * Created, linked, and configured registry-based GPOs using `New-GPO`, `New-GPLink`, and `Set-GPRegistryValue`.
 * Forced policy propagation and verified client application using `gpupdate /force` and `gpresult /r`.
 
-
+![Group Policy Management Console Settings](03-server-gpmc.png)
